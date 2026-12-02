@@ -1,0 +1,309 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ESN Christmas Bingo</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Dancing+Script:wght@700&family=Nunito:wght@500;700;800&display=swap" rel="stylesheet">
+<style>
+:root{--red:#C8102E;--green:#1F7A4D;--pine:#2E5E45;--gold:#E8A317;--cream:#FFF8EE;--ink:#1E1E1E}
+*{box-sizing:border-box}
+body{margin:0;background:var(--cream);color:var(--ink);font-family:Nunito,system-ui,sans-serif;-webkit-tap-highlight-color:transparent}
+main{max-width:560px;margin:0 auto;padding:6px 16px 40px}
+.lights{display:block;width:100%;height:auto}
+.kicker{text-align:center;font-weight:800;font-size:12px;letter-spacing:2.5px;text-transform:uppercase;color:var(--pine);margin-top:4px}
+h1{font-family:'Dancing Script',cursive;font-size:clamp(52px,15vw,78px);line-height:1.05;color:var(--red);text-align:center;margin:2px 0 10px}
+.card{background:#fff;border-radius:18px;padding:14px 16px;box-shadow:0 1px 0 rgba(0,0,0,.04),0 6px 20px rgba(46,94,69,.08)}
+label{display:block;font-weight:800;font-size:13px;color:var(--pine);margin:2px 0 4px}
+input[type=text],select{width:100%;font:inherit;font-size:16px;padding:10px 12px;border:1.5px solid #CFD8D2;border-radius:12px;background:#fff;color:var(--ink)}
+input[type=text]:focus,select:focus{outline:3px solid rgba(31,122,77,.25);border-color:var(--green)}
+.row{display:flex;gap:10px}.row>div{flex:1;min-width:0}
+.rules{font-size:14px;line-height:1.45;color:#3A3A3A;text-align:center;margin:12px 4px}
+.share{display:flex;align-items:center;justify-content:space-between;gap:10px;font-size:13px;font-weight:700;color:#444;margin:0 2px 10px}
+.linkbtn{background:none;border:0;color:var(--red);font:inherit;font-weight:800;text-decoration:underline;padding:8px 0;cursor:pointer}
+.grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:9px}
+.tile{position:relative;aspect-ratio:1/1.05;border-radius:16px;border:2.5px solid var(--red);background:#fff;padding:8px 9px;display:flex;flex-direction:column;justify-content:space-between;text-align:left;font:inherit;color:var(--ink);cursor:pointer;overflow:hidden}
+.tile:nth-child(even){border-color:var(--green)}
+.tile .n{font-family:'Dancing Script',cursive;font-size:28px;line-height:1;color:var(--red);position:relative}
+.tile:nth-child(even) .n{color:var(--green)}
+.tile .t{font-weight:800;font-size:13.5px;line-height:1.2;position:relative}
+.tile img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.tile.photo::after{content:"";position:absolute;inset:0;background:linear-gradient(to top,rgba(0,0,0,.72),rgba(0,0,0,0) 60%)}
+.tile.photo .t,.tile.photo .n{color:#fff;z-index:1}
+.tile.done:not(.photo){background:#E9F4EE}
+.chk{position:absolute;top:7px;right:7px;width:24px;height:24px;border-radius:50%;background:var(--green);display:none;align-items:center;justify-content:center;z-index:2}
+.tile.done .chk{display:flex}
+.chip{position:absolute;left:6px;right:6px;bottom:5px;z-index:2;font-size:10.5px;font-weight:800;color:#fff;text-align:center;display:none}
+.tile.failed .chip{display:block;color:#FFD5DB}
+.tile.sending .chip{display:block}
+.progress{text-align:center;font-weight:800;color:var(--pine);margin:12px 0 0;font-size:15px}
+.bingo{display:none;margin:12px 0 0;text-align:center;font-family:'Dancing Script',cursive;font-size:46px;color:var(--red);animation:pop .6s ease}
+.bingo.on{display:block}
+@keyframes pop{0%{transform:scale(.4);opacity:0}70%{transform:scale(1.12)}100%{transform:scale(1);opacity:1}}
+h2{font-family:'Dancing Script',cursive;font-size:36px;color:var(--pine);text-align:center;margin:22px 0 8px}
+.bonus{border:2.5px dashed var(--gold);background:#FFFDF6;display:flex;flex-direction:column;gap:12px}
+.b{display:flex;gap:10px;align-items:flex-start}
+.b input[type=checkbox]{width:22px;height:22px;accent-color:var(--red);flex:none;margin:2px 0 0}
+.b .txt{flex:1;font-weight:700;font-size:15px;line-height:1.35}
+.b .extra{margin-top:6px;max-width:170px}
+.btn{display:block;width:100%;min-height:48px;border:0;border-radius:14px;font:inherit;font-weight:800;font-size:16px;cursor:pointer;padding:12px 16px}
+.primary{background:var(--red);color:#fff}
+.secondary{background:#fff;color:var(--pine);border:2px solid var(--pine)}
+.ghost{background:transparent;color:#555}
+.stack{display:flex;flex-direction:column;gap:8px;margin-top:14px}
+dialog{border:0;border-radius:20px;padding:20px;width:min(92vw,440px);max-height:88vh;overflow:auto;color:var(--ink)}
+dialog::backdrop{background:rgba(20,30,25,.55)}
+dialog h3{font-family:'Dancing Script',cursive;font-size:34px;color:var(--red);margin:0 0 6px;line-height:1.1}
+dialog p{font-size:15px;line-height:1.5;margin:0 0 10px;color:#333}
+.small{font-size:13px!important;color:#555!important}
+.prev{width:100%;border-radius:14px;display:block;margin:4px 0 10px;max-height:46vh;object-fit:cover}
+.status{font-weight:800;font-size:14px;color:var(--pine);margin:0 0 6px}
+.cbx{display:flex;gap:10px;align-items:flex-start;margin:8px 0;font-size:14.5px;line-height:1.4}
+.cbx input{width:22px;height:22px;flex:none;accent-color:var(--green);margin:1px 0 0}
+#toast{position:fixed;left:50%;bottom:22px;transform:translateX(-50%);background:#1E1E1E;color:#fff;padding:10px 16px;border-radius:12px;font-weight:700;font-size:14px;opacity:0;pointer-events:none;transition:opacity .25s;max-width:90vw;text-align:center}
+#toast.on{opacity:1}
+#cardImg{width:100%;border-radius:12px;display:block}
+footer{text-align:center;font-family:'Dancing Script',cursive;font-size:26px;color:var(--red);margin-top:22px}
+</style>
+</head>
+<body>
+<main>
+<svg class="lights" aria-hidden="true" viewBox="0 0 698 44">
+<path d="M0 6 Q87 30 174 6 Q261 30 349 6 Q436 30 523 6 Q610 30 698 6" fill="none" stroke="#2E5E45" stroke-width="2"/>
+<g fill="#C8102E"><ellipse cx="43" cy="27" rx="6" ry="8.5"/><ellipse cx="218" cy="27" rx="6" ry="8.5"/><ellipse cx="392" cy="27" rx="6" ry="8.5"/><ellipse cx="567" cy="27" rx="6" ry="8.5"/></g>
+<g fill="#E8A317"><ellipse cx="87" cy="30" rx="6" ry="8.5"/><ellipse cx="261" cy="30" rx="6" ry="8.5"/><ellipse cx="436" cy="30" rx="6" ry="8.5"/><ellipse cx="610" cy="30" rx="6" ry="8.5"/></g>
+<g fill="#1F7A4D"><ellipse cx="130" cy="27" rx="6" ry="8.5"/><ellipse cx="305" cy="27" rx="6" ry="8.5"/><ellipse cx="479" cy="27" rx="6" ry="8.5"/><ellipse cx="654" cy="27" rx="6" ry="8.5"/></g>
+</svg>
+<div class="kicker">ESN PW · Christmas Market · 4 Dec 2026</div>
+<h1>Christmas Bingo</h1>
+
+<div class="card">
+<div class="row">
+<div><label for="team">Team name</label><input id="team" type="text" maxlength="40" autocomplete="off" placeholder="e.g. Jingle Ballers"></div>
+</div>
+<div style="margin-top:10px"><label for="players">Elves on this team</label><input id="players" type="text" maxlength="120" autocomplete="off" placeholder="Your names"></div>
+</div>
+
+<p class="rules">Team up in duos or trios. Tap a square, snap a photo as proof and it’s crossed off. Three in a row is <b style="color:var(--red)">BINGO!</b> Then go for the full card.</p>
+
+<div class="share"><span id="shareTxt">Photo sharing: not chosen yet</span><button class="linkbtn" id="shareBtn" type="button">Change</button></div>
+
+<div class="grid" id="grid"></div>
+<div class="bingo" id="bingo">Bingo!</div>
+<p class="progress" id="progress"></p>
+
+<h2>Bonus challenges</h2>
+<div class="card bonus">
+<div class="b"><input type="checkbox" id="b1" aria-labelledby="b1t"><div class="txt"><span id="b1t">Try oscypek with berries (or another local treat) and rate it</span>
+<div class="extra"><label for="rating" class="small">Your rating</label><select id="rating"><option value="">–</option><option>1</option><option>2</option><option>3</option><option>4</option><option>5</option><option>6</option><option>7</option><option>8</option><option>9</option><option>10</option></select></div></div></div>
+<div class="b"><input type="checkbox" id="b2" aria-labelledby="b2t"><div class="txt"><span id="b2t">Find the cheapest beer or mulled wine</span>
+<div class="extra"><label for="price" class="small">Price (zł)</label><input id="price" type="text" inputmode="decimal" maxlength="8"></div></div></div>
+<div class="b"><input type="checkbox" id="b3" aria-labelledby="b3t"><div class="txt"><span id="b3t">Win a plushy (or any prize) at a game stall</span></div></div>
+</div>
+
+<div class="stack"><button class="btn secondary" id="saveCard" type="button">Save my card as an image</button></div>
+<footer>Merry Christmas from ESN PW!</footer>
+</main>
+
+<input type="file" id="file" accept="image/*" hidden>
+
+<dialog id="consentDlg">
+<h3>Share your photos?</h3>
+<p>If you agree, every photo you add is sent to ESN Politechnika Warszawska and kept in its Google Drive to run the bingo and pick the winners.</p>
+<p class="small">Only upload photos where everyone in them is OK with it. To have your photos deleted or withdraw consent, email gdpr.pw@esn.pl.</p>
+<label class="cbx"><input type="checkbox" id="cMain"><span>I agree that ESN PW may store the photos I upload for this event.</span></label>
+<label class="cbx"><input type="checkbox" id="cSocial"><span>ESN PW may also post my photos on its social media (optional).</span></label>
+<div class="stack">
+<button class="btn primary" id="cYes" type="button">Agree and play</button>
+<button class="btn secondary" id="cNo" type="button">Just play, keep photos on my phone</button>
+</div>
+</dialog>
+
+<dialog id="sqDlg">
+<h3 id="sqTitle"></h3>
+<p id="sqText"></p>
+<img id="sqPrev" class="prev" alt="">
+<p class="status" id="sqStatus"></p>
+<div class="stack" id="sqBtns"></div>
+</dialog>
+
+<dialog id="imgDlg">
+<h3>Your card</h3>
+<p class="small">Long-press the picture to save it, or use the button.</p>
+<img id="cardImg" alt="Your completed Christmas Bingo card">
+<div class="stack"><a class="btn primary" id="dlLink" download="esn-christmas-bingo.png" style="text-align:center;text-decoration:none">Download</a><button class="btn ghost" type="button" data-close>Close</button></div>
+</dialog>
+
+<div id="toast" role="status" aria-live="polite"></div>
+
+<script>
+const CH = [
+  ['Christmas tree pose','Pose as a Christmas tree as a team.'],
+  ['Grinch pose','The Grinch pose: a grumpy “I hate Christmas” photo by the most cheerful decoration you can find.'],
+  ['Suspiciously German','Find something that looks suspiciously German.'],
+  ['Your country’s tradition','Show your country’s Christmas tradition in one photo.'],
+  ['Postcard-worthy pic','Snap a picture worthy of a Christmas postcard.'],
+  ['Carousel pose','Strike a pose in front of the carousel.'],
+  ['Weirdest buy','Find the weirdest thing you can buy at the market.'],
+  ['Spot the impostor','Spot the “impostor”: something with no business being at a Christmas market.'],
+  ['That’s so you','Find a toy or gingerbread that represents you.']
+];
+const LINES = [[0,1,2],[3,4,5],[6,7,8],[0,3,6],[1,4,7],[2,5,8],[0,4,8],[2,4,6]];
+const KEY = 'esn-xmas-bingo-2026';
+const GAS = (typeof google !== 'undefined' && google.script && google.script.run) ? google.script.run : null;
+const CHECK = '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>';
+const $ = (id) => document.getElementById(id);
+
+let S = {team:'',players:'',consent:null,social:false,sq:{},bonus:{b1:false,b2:false,b3:false,rating:'',price:''},lines:0};
+try { const raw = localStorage.getItem(KEY); if (raw) S = Object.assign(S, JSON.parse(raw)); } catch (e) {}
+Object.values(S.sq).forEach(q=>{ if(q&&q.status==='sending') q.status='failed'; });
+const pending = {}; // full-size images waiting to be (re)sent, kept in memory only
+let current = -1, pendingAfterConsent = -1;
+
+function save(){ try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) {} }
+function toast(msg){ const t=$('toast'); t.textContent=msg; t.classList.add('on'); clearTimeout(toast.h); toast.h=setTimeout(()=>t.classList.remove('on'),2600); }
+
+// ---------- grid ----------
+const grid = $('grid');
+CH.forEach((c,i)=>{
+  const b=document.createElement('button'); b.type='button'; b.className='tile';
+  b.innerHTML='<span class="n"></span><span class="t"></span><span class="chk">'+CHECK+'</span><span class="chip"></span>';
+  b.querySelector('.n').textContent=i+1; b.querySelector('.t').textContent=c[0];
+  b.addEventListener('click',()=>openSquare(i));
+  grid.appendChild(b);
+});
+
+function render(){
+  [...grid.children].forEach((b,i)=>{
+    const s=S.sq[i];
+    b.classList.toggle('done',!!s);
+    b.classList.toggle('photo',!!(s&&s.thumb));
+    b.classList.toggle('failed',!!(s&&s.status==='failed'));
+    b.classList.toggle('sending',!!(s&&s.status==='sending'));
+    let img=b.querySelector('img');
+    if(s&&s.thumb){ if(!img){img=document.createElement('img');img.alt='';b.prepend(img);} if(img.src!==s.thumb) img.src=s.thumb; }
+    else if(img) img.remove();
+    b.querySelector('.chip').textContent = s&&s.status==='failed' ? 'Not sent, tap to retry' : (s&&s.status==='sending' ? 'Sending…' : '');
+    b.setAttribute('aria-label',(i+1)+'. '+CH[i][0]+(s?', done':''));
+  });
+  const done=Object.keys(S.sq).length;
+  const lines=LINES.filter(l=>l.every(i=>S.sq[i])).length;
+  $('progress').textContent = done+' of 9 done'+(lines?' · '+lines+(lines===1?' bingo line':' bingo lines'):'');
+  const bg=$('bingo');
+  if(lines>S.lines){ bg.textContent = done===9?'Full card!':'Bingo!'; bg.classList.remove('on'); void bg.offsetWidth; bg.classList.add('on'); }
+  if(lines===0) bg.classList.remove('on');
+  S.lines=lines;
+  $('shareTxt').textContent = S.consent==='share' ? 'Photo sharing with ESN: on' : (S.consent==='local' ? 'Photo sharing: off, photos stay on your phone' : 'Photo sharing: not chosen yet');
+  save();
+}
+
+// ---------- square sheet ----------
+function openSquare(i){
+  current=i; const s=S.sq[i];
+  $('sqTitle').textContent=(i+1)+'. '+CH[i][0];
+  $('sqText').textContent=CH[i][1];
+  const prev=$('sqPrev');
+  if(s&&s.thumb){prev.src=s.thumb;prev.style.display='block';} else {prev.removeAttribute('src');prev.style.display='none';}
+  const st={sending:'Sending to ESN…',sent:'Sent to ESN',failed:'Not sent yet',local:'Saved on your phone only'};
+  $('sqStatus').textContent = s ? (s.thumb ? st[s.status]||'' : 'Marked as done') : '';
+  const btns=$('sqBtns'); btns.innerHTML='';
+  const add=(label,cls,fn)=>{const b=document.createElement('button');b.type='button';b.className='btn '+cls;b.textContent=label;b.onclick=fn;btns.appendChild(b);};
+  if(s&&s.status==='failed'&&pending[i]) add('Retry sending','primary',()=>{$('sqDlg').close();send(i);});
+  add(s&&s.thumb?'Replace photo':'Add photo', s&&s.status==='failed'&&pending[i]?'secondary':'primary', pickPhoto);
+  if(!s) add('Mark done without a photo','secondary',()=>{S.sq[i]={status:'none'};$('sqDlg').close();render();});
+  if(s) add('Undo this square','secondary',()=>{delete S.sq[i];delete pending[i];$('sqDlg').close();render();});
+  add('Close','ghost',()=>$('sqDlg').close());
+  $('sqDlg').showModal();
+}
+
+function pickPhoto(){
+  if(S.consent===null){ pendingAfterConsent=current; $('sqDlg').close(); openConsent(); return; }
+  if(S.consent==='share' && !S.team.trim()){ $('sqDlg').close(); toast('Add your team name first'); $('team').focus(); return; }
+  $('file').value=''; $('file').click();
+}
+
+$('file').addEventListener('change',async (e)=>{
+  const f=e.target.files&&e.target.files[0]; if(!f) return;
+  const i=current; $('sqDlg').open && $('sqDlg').close();
+  try{
+    const [full,thumb]=await Promise.all([shrink(f,1600,.82),shrink(f,420,.72)]);
+    S.sq[i]={thumb,status:S.consent==='share'?'sending':'local'}; render();
+    if(S.consent==='share'){ pending[i]=full; send(i); } else toast('Square '+(i+1)+' done!');
+  }catch(err){ toast(err.message||'Could not read that photo'); }
+});
+
+function shrink(file,max,q){
+  return new Promise((res,rej)=>{
+    const url=URL.createObjectURL(file), img=new Image();
+    img.onload=()=>{ const k=Math.min(1,max/Math.max(img.naturalWidth,img.naturalHeight));
+      const c=document.createElement('canvas'); c.width=Math.round(img.naturalWidth*k); c.height=Math.round(img.naturalHeight*k);
+      c.getContext('2d').drawImage(img,0,0,c.width,c.height); URL.revokeObjectURL(url); res(c.toDataURL('image/jpeg',q)); };
+    img.onerror=()=>{URL.revokeObjectURL(url); rej(new Error('Could not read that photo, try another one'));};
+    img.src=url;
+  });
+}
+
+function send(i){
+  const s=S.sq[i]; if(!s||!pending[i]) return;
+  s.status='sending'; render();
+  const ok=()=>{ if(S.sq[i]===s){ s.status='sent'; delete pending[i]; render(); toast('Square '+(i+1)+' sent to ESN!'); } };
+  const fail=(err)=>{ if(S.sq[i]===s){ s.status='failed'; render(); toast((err&&err.message)||'Upload failed, tap the square to retry'); } };
+  const payload={team:S.team,players:S.players,square:i+1,image:pending[i],consent:true,social:S.social};
+  if(GAS) GAS.withSuccessHandler(ok).withFailureHandler(fail).uploadPhoto(payload);
+  else setTimeout(ok,900); // preview mode: nothing is uploaded
+}
+
+// ---------- consent ----------
+function openConsent(){ $('cMain').checked=S.consent==='share'; $('cSocial').checked=!!S.social; $('consentDlg').showModal(); }
+$('cYes').onclick=()=>{
+  if(!$('cMain').checked){ toast('Tick the first box to share photos'); return; }
+  S.consent='share'; S.social=$('cSocial').checked; $('consentDlg').close(); render(); afterConsent();
+};
+$('cNo').onclick=()=>{ S.consent='local'; S.social=false; $('consentDlg').close(); render(); afterConsent(); };
+$('shareBtn').onclick=openConsent;
+function afterConsent(){ if(pendingAfterConsent>=0){ current=pendingAfterConsent; pendingAfterConsent=-1; pickPhoto(); } }
+
+// ---------- inputs ----------
+$('team').value=S.team; $('players').value=S.players;
+$('team').addEventListener('input',e=>{S.team=e.target.value;save();});
+$('players').addEventListener('input',e=>{S.players=e.target.value;save();});
+['b1','b2','b3'].forEach(k=>{ $(k).checked=!!S.bonus[k]; $(k).addEventListener('change',e=>{S.bonus[k]=e.target.checked;save();}); });
+$('rating').value=S.bonus.rating; $('rating').addEventListener('change',e=>{S.bonus.rating=e.target.value; if(e.target.value){S.bonus.b1=true;$('b1').checked=true;} save();});
+$('price').value=S.bonus.price; $('price').addEventListener('input',e=>{S.bonus.price=e.target.value; if(e.target.value){S.bonus.b2=true;$('b2').checked=true;} save();});
+document.querySelectorAll('[data-close]').forEach(b=>b.onclick=()=>b.closest('dialog').close());
+
+// ---------- save card as image ----------
+function loadImg(src){ return new Promise((res,rej)=>{const im=new Image();im.onload=()=>res(im);im.onerror=rej;im.src=src;}); }
+function rr(ctx,x,y,w,h,r){ ctx.beginPath(); ctx.moveTo(x+r,y); ctx.arcTo(x+w,y,x+w,y+h,r); ctx.arcTo(x+w,y+h,x,y+h,r); ctx.arcTo(x,y+h,x,y,r); ctx.arcTo(x,y,x+w,y,r); ctx.closePath(); }
+function wrap(ctx,text,x,y,maxW,lh){ const words=text.split(' '); let line=''; for(const w of words){ const t=line?line+' '+w:w; if(ctx.measureText(t).width>maxW&&line){ ctx.fillText(line,x,y); y+=lh; line=w; } else line=t; } ctx.fillText(line,x,y); }
+$('saveCard').onclick=async ()=>{
+  try{ await Promise.all([document.fonts.load('700 80px "Dancing Script"'),document.fonts.load('800 30px Nunito')]); }catch(e){}
+  const W=1080,H=1440,c=document.createElement('canvas'); c.width=W; c.height=H; const x=c.getContext('2d');
+  x.fillStyle='#FFF8EE'; x.fillRect(0,0,W,H);
+  x.textAlign='center'; x.fillStyle='#2E5E45'; x.font='800 26px Nunito, sans-serif'; x.fillText('ESN PW · CHRISTMAS MARKET · 4 DEC 2026',W/2,80);
+  x.fillStyle='#C8102E'; x.font='700 118px "Dancing Script", cursive'; x.fillText('Christmas Bingo',W/2,200);
+  x.fillStyle='#1E1E1E'; x.font='800 34px Nunito, sans-serif'; x.fillText(S.team.trim()||'Our team',W/2,262);
+  const T=320,G=20,X0=(W-3*T-2*G)/2,Y0=300;
+  for(let i=0;i<9;i++){
+    const cx=X0+(i%3)*(T+G), cy=Y0+Math.floor(i/3)*(T+G), s=S.sq[i], col=i%2?'#1F7A4D':'#C8102E';
+    x.save(); rr(x,cx,cy,T,T,26); x.fillStyle=s&&!s.thumb?'#E9F4EE':'#fff'; x.fill(); x.clip();
+    if(s&&s.thumb){ try{ const im=await loadImg(s.thumb); const k=Math.max(T/im.width,T/im.height); x.drawImage(im,cx+(T-im.width*k)/2,cy+(T-im.height*k)/2,im.width*k,im.height*k);
+      const g=x.createLinearGradient(0,cy+T*.4,0,cy+T); g.addColorStop(0,'rgba(0,0,0,0)'); g.addColorStop(1,'rgba(0,0,0,.75)'); x.fillStyle=g; x.fillRect(cx,cy,T,T);}catch(e){} }
+    x.restore();
+    rr(x,cx,cy,T,T,26); x.lineWidth=6; x.strokeStyle=col; x.stroke();
+    x.textAlign='left'; x.fillStyle=s&&s.thumb?'#fff':col; x.font='700 64px "Dancing Script", cursive'; x.fillText(String(i+1),cx+22,cy+72);
+    x.fillStyle=s&&s.thumb?'#fff':'#1E1E1E'; x.font='800 30px Nunito, sans-serif'; wrap(x,CH[i][0],cx+22,cy+T-62,T-44,36);
+    if(s){ x.fillStyle='#1F7A4D'; x.beginPath(); x.arc(cx+T-40,cy+40,24,0,Math.PI*2); x.fill(); x.strokeStyle='#fff'; x.lineWidth=6; x.lineCap='round'; x.lineJoin='round'; x.beginPath(); x.moveTo(cx+T-51,cy+41); x.lineTo(cx+T-43,cy+49); x.lineTo(cx+T-28,cy+32); x.stroke(); }
+  }
+  const nb=['b1','b2','b3'].filter(k=>S.bonus[k]).length, done=Object.keys(S.sq).length;
+  x.textAlign='center'; x.fillStyle='#2E5E45'; x.font='800 32px Nunito, sans-serif';
+  x.fillText(done+'/9 squares · '+nb+'/3 bonus'+(S.bonus.rating?' · oscypek '+S.bonus.rating+'/10':''),W/2,Y0+3*T+2*G+60);
+  x.fillStyle='#C8102E'; x.font='700 52px "Dancing Script", cursive'; x.fillText('Merry Christmas from ESN PW!',W/2,H-50);
+  const url=c.toDataURL('image/png'); $('cardImg').src=url; $('dlLink').href=url; $('imgDlg').showModal();
+};
+
+render();
+</script>
+</body>
+</html>
