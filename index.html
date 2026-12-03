@@ -10,7 +10,7 @@
 :root{--red:#C8102E;--green:#1F7A4D;--pine:#2E5E45;--gold:#E8A317;--cream:#FFF8EE;--ink:#1E1E1E}
 *{box-sizing:border-box}
 body{margin:0;background:var(--cream);color:var(--ink);font-family:Nunito,system-ui,sans-serif;-webkit-tap-highlight-color:transparent}
-main{max-width:560px;margin:0 auto;padding:6px 16px 40px}
+main{max-width:560px;margin:0 auto;padding:6px 16px 110px}
 .lights{display:block;width:100%;height:auto}
 .kicker{text-align:center;font-weight:800;font-size:12px;letter-spacing:2.5px;text-transform:uppercase;color:var(--pine);margin-top:4px}
 h1{font-family:'Dancing Script',cursive;font-size:clamp(52px,15vw,78px);line-height:1.05;color:var(--red);text-align:center;margin:2px 0 10px}
@@ -151,6 +151,7 @@ const CH = [
 ];
 const LINES = [[0,1,2],[3,4,5],[6,7,8],[0,3,6],[1,4,7],[2,5,8],[0,4,8],[2,4,6]];
 const KEY = 'esn-xmas-bingo-2026';
+const ENDPOINT = 'https://script.google.com/macros/s/AKfycby-uwRAeAX9DqbAdOHum3YtYCuy5J4BLC6bZe-nXwPHyMx53DZRpF7UhvLZXwIkQhM6/exec';
 const GAS = (typeof google !== 'undefined' && google.script && google.script.run) ? google.script.run : null;
 const CHECK = '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>';
 const $ = (id) => document.getElementById(id);
@@ -251,6 +252,9 @@ function send(i){
   const fail=(err)=>{ if(S.sq[i]===s){ s.status='failed'; render(); toast((err&&err.message)||'Upload failed, tap the square to retry'); } };
   const payload={team:S.team,players:S.players,square:i+1,image:pending[i],consent:true,social:S.social};
   if(GAS) GAS.withSuccessHandler(ok).withFailureHandler(fail).uploadPhoto(payload);
+  else if(ENDPOINT) fetch(ENDPOINT,{method:'POST',body:JSON.stringify(payload)})
+    .then(r=>r.json()).then(d=>d&&d.ok?ok():fail(new Error(d&&d.error||'Upload failed, tap the square to retry')))
+    .catch(()=>fail(new Error('No connection, tap the square to retry')));
   else setTimeout(ok,900); // preview mode: nothing is uploaded
 }
 
